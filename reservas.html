@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UMAMI | Reservas y Contacto</title>
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="index.html" class="logo">UMAMI</a>
+        <nav class="nav-links">
+            <a href="index.html">Inicio</a>
+            <a href="carta.html">Carta</a>
+            <a href="equipo.html">Equipo</a>
+            <a href="reservas.html" class="active">Reservas</a>
+        </nav>
+    </header>
+
+    <section class="page-banner">
+        <div class="container">
+            <span class="gold-subtitle">ATENCIÓN PERSONALIZADA</span>
+            <h1 class="page-title">Reserva tu Mesa</h1>
+            <p class="hero-description">Aforo limitado a 28 comensales por servicio para garantizar una atención exclusiva.</p>
+        </div>
+    </section>
+
+    <section class="reservation-page-section">
+        <div class="container">
+            <div class="reservation-layout">
+                <div class="reservation-details">
+                    <span class="gold-subtitle">INFORMACIÓN ÚTIL</span>
+                    <h2 class="section-title">Horarios y Ubicación</h2>
+                    <p class="body-text">Calle de Velázquez 42, Salamanca, 28001 Madrid.</p>
+                    
+                    <div class="info-block">
+                        <h3 class="info-heading">Servicios</h3>
+                        <p class="body-text">Almuerzos: Martes a Domingo de 13:30 a 16:00.<br>Cenas: Martes a Sábado de 20:30 a 00:00.<br>Lunes cerrado por descanso.</p>
+                    </div>
+
+                    <div class="info-block">
+                        <h3 class="info-heading">Alergias e Intolerancias</h3>
+                        <p class="body-text">Por favor, indícanos cualquier restricción alimentaria con al menos 48 horas de antelación para adaptar el menú degustación.</p>
+                    </div>
+                </div>
+
+                <div class="reservation-box-card">
+                    <form class="reservation-form">
+                        <div class="form-group">
+                            <label class="form-label">Nombre y apellidos</label>
+                            <input type="text" class="form-input" placeholder="Ej. Carlos Mendoza" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Correo electrónico</label>
+                            <input type="email" class="form-input" placeholder="carlos@ejemplo.com" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Fecha</label>
+                                <input type="date" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Turno</label>
+                                <select class="form-input">
+                                    <option value="comida">Almuerzo (14:00)</option>
+                                    <option value="cena">Cena (21:00)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Comensales</label>
+                                <select class="form-input">
+                                    <option value="2">2 Personas</option>
+                                    <option value="3">3 Personas</option>
+                                    <option value="4">4 Personas</option>
+                                    <option value="6">6 Personas</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Experiencia</label>
+                                <select class="form-input">
+                                    <option value="salon">Mesa en Salón</option>
+                                    <option value="omakase">Barra Omakase</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Notas adicionales</label>
+                            <textarea class="form-input form-textarea" placeholder="Alergias, celebraciones especiales..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-gold full-width">Confirmar Solicitud</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="logo">UMAMI</div>
+        <p class="footer-info">Calle de Velázquez 42, Madrid • Martes a Domingo: 13:30 - 16:00 | 20:30 - 00:00</p>
+        <p class="copyright">© 2026 UMAMI Restaurant. Todos los derechos reservados.</p>
+    </footer>
+
+</body>
+</html>
