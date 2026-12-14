@@ -1,5 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     const STORAGE_KEY = 'umami_reservations_db_v1';
+    const ADMIN_AUTH_KEY = 'umami_admin_session';
+    const ADMIN_PIN = '1234';
     const CAPACITY = {
         salon: 20,
         omakase: 8
@@ -42,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     experience: 'omakase',
                     experienceLabel: 'Barra Omakase',
                     notes: 'Sin alergias',
-                    isSeed: true
+                    status: 'Confirmada'
                 },
                 {
                     id: 'RES-1002',
@@ -55,14 +57,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     experience: 'salon',
                     experienceLabel: 'Mesa en Salón',
                     notes: 'Aniversario',
-                    isSeed: true
+                    status: 'Confirmada'
                 }
             ];
         },
 
         getOccupiedSeats(date, shift, experience) {
             return this.getAll()
-                .filter(r => r.date === date && r.shift === shift && r.experience === experience)
+                .filter(r => r.date === date && r.shift === shift && r.experience === experience && r.status !== 'Cancelada')
                 .reduce((sum, r) => sum + Number(r.guests), 0);
         },
 
@@ -74,8 +76,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         add(booking) {
             const all = this.getAll();
-            all.push(booking);
+            all.push({ ...booking, status: booking.status || 'Confirmada' });
             this.saveAll(all);
+        },
+
+        updateStatus(id, newStatus) {
+            const updated = this.getAll().map(item =>
+                item.id === id ? { ...item, status: newStatus } : item
+            );
+            this.saveAll(updated);
         },
 
         remove(id) {
@@ -286,6 +295,88 @@ document.addEventListener('DOMContentLoaded', () => {
                 background-color: #5c2b29;
                 color: #ffffff;
             }
+            .admin-section {
+                padding: 80px 0 120px;
+            }
+            .admin-login-box {
+                max-width: 420px;
+                margin: 0 auto;
+                background-color: var(--bg-card);
+                border: 1px solid var(--border-subtle);
+                padding: 40px;
+                text-align: center;
+            }
+            .admin-header-bar {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 16px;
+                margin-bottom: 32px;
+            }
+            .admin-kpi-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 24px;
+                margin-bottom: 40px;
+            }
+            .admin-kpi-card {
+                background-color: var(--bg-card);
+                border: 1px solid var(--border-subtle);
+                padding: 28px;
+            }
+            .admin-kpi-value {
+                font-family: Georgia, serif;
+                font-size: 2.4rem;
+                color: var(--gold);
+                margin: 8px 0;
+            }
+            .admin-toolbar {
+                background-color: var(--bg-card);
+                border: 1px solid var(--border-subtle);
+                padding: 20px;
+                margin-bottom: 24px;
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 16px;
+            }
+            .admin-table-wrapper {
+                overflow-x: auto;
+                border: 1px solid var(--border-subtle);
+                background-color: var(--bg-card);
+            }
+            .admin-table {
+                width: 100%;
+                border-collapse: collapse;
+                text-align: left;
+                font-size: 0.92rem;
+            }
+            .admin-table th {
+                padding: 16px;
+                border-bottom: 1px solid var(--border-subtle);
+                color: var(--gold);
+                text-transform: uppercase;
+                font-size: 0.78rem;
+                letter-spacing: 1.5px;
+                font-weight: 600;
+            }
+            .admin-table td {
+                padding: 16px;
+                border-bottom: 1px solid var(--border-subtle);
+                color: var(--text-main);
+                vertical-align: middle;
+            }
+            .status-select {
+                background-color: var(--bg-dark);
+                color: var(--text-main);
+                border: 1px solid var(--border-subtle);
+                padding: 8px 12px;
+                font-size: 0.85rem;
+                outline: none;
+            }
+            .status-select:focus {
+                border-color: var(--gold);
+            }
             .fade-element {
                 opacity: 0;
                 transform: translateY(20px);
@@ -303,6 +394,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 font-size: 1.2rem;
                 padding: 6px 12px;
                 cursor: pointer;
+            }
+            @media (max-width: 900px) {
+                .admin-kpi-grid,
+                .admin-toolbar {
+                    grid-template-columns: 1fr;
+                }
             }
             @media (max-width: 768px) {
                 .navbar {
@@ -591,16 +688,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 detailsColumn.appendChild(panel);
             }
 
-            const bookings = ReservationDB.getAll();
+            const bookings = ReservationDB.getAll().filter(b => b.status !== 'Cancelada');
             if (!bookings.length) {
                 panel.innerHTML = `
-                    <h3 class="info-heading">Reservas Registradas (0)</h3>
+                    <h3 class="info-heading">Reservas Activas (0)</h3>
                     <p class="body-text">No hay reservas activas en la base de datos local.</p>
                 `;
                 return;
             }
 
-            panel.innerHTML = `<h3 class="info-heading">Reservas Registradas (${bookings.length})</h3>`;
+            panel.innerHTML = `<h3 class="info-heading">Reservas Activas (${bookings.length})</h3>`;
             bookings.forEach(item => {
                 const formattedDate = item.date.split('-').reverse().join('/');
                 const card = document.createElement('div');
@@ -682,7 +779,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 guests,
                 experience,
                 experienceLabel,
-                notes
+                notes,
+                status: 'Confirmada'
             };
 
             ReservationDB.add(booking);
@@ -716,9 +814,226 @@ document.addEventListener('DOMContentLoaded', () => {
         updateAvailabilityUI();
     };
 
+    const initAdminPanel = () => {
+        const root = document.getElementById('admin-root');
+        if (!root) return;
+
+        const renderLogin = (errorMsg = '') => {
+            root.innerHTML = `
+                <div class="admin-login-box">
+                    <span class="gold-subtitle">ACCESO RESTRINGIDO</span>
+                    <h2 class="section-title" style="font-size: 1.8rem;">Control de Sala</h2>
+                    <p class="body-text">Introduce el PIN de personal para gestionar el servicio (PIN demo: 1234).</p>
+                    ${errorMsg ? `<div class="alert-msg error">${errorMsg}</div>` : ''}
+                    <form id="admin-login-form">
+                        <div class="form-group">
+                            <input type="password" id="admin-pin-input" class="form-input" placeholder="••••" maxlength="4" style="text-align: center; letter-spacing: 8px; font-size: 1.4rem;" required>
+                        </div>
+                        <button type="submit" class="btn-gold full-width">Acceder al Panel</button>
+                    </form>
+                </div>
+            `;
+
+            document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const pin = document.getElementById('admin-pin-input').value.trim();
+                if (pin === ADMIN_PIN) {
+                    sessionStorage.setItem(ADMIN_AUTH_KEY, 'true');
+                    renderDashboard();
+                } else {
+                    renderLogin('PIN incorrecto. Inténtalo de nuevo.');
+                }
+            });
+        };
+
+        const renderDashboard = () => {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            if (tomorrow.getDay() === 1) tomorrow.setDate(tomorrow.getDate() + 1);
+            const defaultDate = tomorrow.toISOString().split('T')[0];
+
+            root.innerHTML = `
+                <div class="admin-header-bar">
+                    <div>
+                        <span class="gold-subtitle">SERVICIO ACTIVO</span>
+                        <h2 class="section-title" style="margin-bottom: 0;">Libro de Reservas</h2>
+                    </div>
+                    <button type="button" class="btn-outline" id="admin-logout-btn">Cerrar Sesión</button>
+                </div>
+
+                <div class="admin-kpi-grid" id="admin-kpis"></div>
+
+                <div class="admin-toolbar">
+                    <div>
+                        <label class="form-label">Filtrar por Fecha</label>
+                        <input type="date" id="filter-admin-date" class="form-input" value="${defaultDate}">
+                    </div>
+                    <div>
+                        <label class="form-label">Turno</label>
+                        <select id="filter-admin-shift" class="form-input">
+                            <option value="all">Todos los turnos</option>
+                            <option value="comida">Almuerzo (14:00)</option>
+                            <option value="cena">Cena (21:00)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Estado</label>
+                        <select id="filter-admin-status" class="form-input">
+                            <option value="all">Todos los estados</option>
+                            <option value="Confirmada">Confirmada</option>
+                            <option value="En mesa">En mesa</option>
+                            <option value="Completada">Completada</option>
+                            <option value="Cancelada">Cancelada</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="admin-table-wrapper">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Cliente</th>
+                                <th>Fecha y Turno</th>
+                                <th>Zona</th>
+                                <th>Pax</th>
+                                <th>Notas</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body"></tbody>
+                    </table>
+                </div>
+            `;
+
+            const dateFilter = document.getElementById('filter-admin-date');
+            const shiftFilter = document.getElementById('filter-admin-shift');
+            const statusFilter = document.getElementById('filter-admin-status');
+            const tbody = document.getElementById('admin-table-body');
+            const kpiContainer = document.getElementById('admin-kpis');
+
+            const refreshView = () => {
+                const selectedDate = dateFilter.value;
+                const selectedShift = shiftFilter.value;
+                const selectedStatus = statusFilter.value;
+                const allBookings = ReservationDB.getAll();
+
+                const dateBookings = selectedDate
+                    ? allBookings.filter(b => b.date === selectedDate && b.status !== 'Cancelada')
+                    : allBookings.filter(b => b.status !== 'Cancelada');
+
+                const totalPax = dateBookings.reduce((sum, b) => sum + Number(b.guests), 0);
+                const salonPax = dateBookings
+                    .filter(b => b.experience === 'salon')
+                    .reduce((sum, b) => sum + Number(b.guests), 0);
+                const omakasePax = dateBookings
+                    .filter(b => b.experience === 'omakase')
+                    .reduce((sum, b) => sum + Number(b.guests), 0);
+
+                kpiContainer.innerHTML = `
+                    <div class="admin-kpi-card">
+                        <span class="form-label">Comensales Previstos</span>
+                        <div class="admin-kpi-value">${totalPax}</div>
+                        <span class="body-text" style="font-size: 0.85rem;">${selectedDate ? selectedDate.split('-').reverse().join('/') : 'Todas las fechas'}</span>
+                    </div>
+                    <div class="admin-kpi-card">
+                        <span class="form-label">Ocupación Salón</span>
+                        <div class="admin-kpi-value">${salonPax} / ${CAPACITY.salon}</div>
+                        <span class="body-text" style="font-size: 0.85rem;">Plazas por turno</span>
+                    </div>
+                    <div class="admin-kpi-card">
+                        <span class="form-label">Barra Omakase</span>
+                        <div class="admin-kpi-value">${omakasePax} / ${CAPACITY.omakase}</div>
+                        <span class="body-text" style="font-size: 0.85rem;">Asientos exclusivos</span>
+                    </div>
+                `;
+
+                const filtered = allBookings.filter(item => {
+                    const matchDate = !selectedDate || item.date === selectedDate;
+                    const matchShift = selectedShift === 'all' || item.shift === selectedShift;
+                    const matchStatus = selectedStatus === 'all' || (item.status || 'Confirmada') === selectedStatus;
+                    return matchDate && matchShift && matchStatus;
+                });
+
+                if (!filtered.length) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 32px;">
+                                No hay reservas registradas con los filtros actuales.
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+
+                tbody.innerHTML = '';
+                filtered.forEach(item => {
+                    const currentStatus = item.status || 'Confirmada';
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="color: var(--gold); font-weight: 600;">${item.id}</td>
+                        <td>
+                            <strong>${item.name}</strong><br>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);">${item.email}</span>
+                        </td>
+                        <td>${item.date.split('-').reverse().join('/')}<br><span style="font-size: 0.85rem; color: var(--text-muted);">${item.shiftLabel}</span></td>
+                        <td>${item.experienceLabel}</td>
+                        <td><strong>${item.guests}</strong></td>
+                        <td style="color: var(--text-muted); font-size: 0.85rem;">${item.notes}</td>
+                        <td>
+                            <select class="status-select" data-id="${item.id}">
+                                <option value="Confirmada" ${currentStatus === 'Confirmada' ? 'selected' : ''}>Confirmada</option>
+                                <option value="En mesa" ${currentStatus === 'En mesa' ? 'selected' : ''}>En mesa</option>
+                                <option value="Completada" ${currentStatus === 'Completada' ? 'selected' : ''}>Completada</option>
+                                <option value="Cancelada" ${currentStatus === 'Cancelada' ? 'selected' : ''}>Cancelada</option>
+                            </select>
+                        </td>
+                        <td>
+                            <button type="button" class="cancel-booking-btn" data-delete-id="${item.id}">Eliminar</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                tbody.querySelectorAll('.status-select').forEach(select => {
+                    select.addEventListener('change', (e) => {
+                        ReservationDB.updateStatus(e.target.dataset.id, e.target.value);
+                        refreshView();
+                    });
+                });
+
+                tbody.querySelectorAll('[data-delete-id]').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        ReservationDB.remove(e.target.dataset.deleteId);
+                        refreshView();
+                    });
+                });
+            };
+
+            [dateFilter, shiftFilter, statusFilter].forEach(el => {
+                el.addEventListener('change', refreshView);
+            });
+
+            document.getElementById('admin-logout-btn').addEventListener('click', () => {
+                sessionStorage.removeItem(ADMIN_AUTH_KEY);
+                renderLogin();
+            });
+
+            refreshView();
+        };
+
+        if (sessionStorage.getItem(ADMIN_AUTH_KEY) === 'true') {
+            renderDashboard();
+        } else {
+            renderLogin();
+        }
+    };
+
     injectStyles();
     initMobileMenu();
     initScrollAnimations();
     initMenuFeatures();
     initReservationSystem();
+    initAdminPanel();
 });
