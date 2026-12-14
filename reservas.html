@@ -3,6 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="UMAMI — Reserva tu mesa en salón o asiento en nuestra exclusiva barra Omakase en Madrid.">
+    <meta name="theme-color" content="#0f0f0f">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="UMAMI | Reservas y Contacto">
+    <meta property="og:description" content="Aforo limitado a 28 comensales por servicio. Reserva tu experiencia gastronómica en Madrid.">
+    <link rel="icon" type="image/svg+xml" href="svg/favicon.svg">
     <title>UMAMI | Reservas y Contacto</title>
     <link rel="stylesheet" href="css/index.css">
     <script src="js/app.js" defer></script>
@@ -11,11 +17,11 @@
 
     <header class="navbar">
         <a href="index.html" class="logo">UMAMI</a>
-        <nav class="nav-links">
+        <nav class="nav-links" aria-label="Navegación principal">
             <a href="index.html">Inicio</a>
             <a href="carta.html">Carta</a>
             <a href="equipo.html">Equipo</a>
-            <a href="reservas.html" class="active">Reservas</a>
+            <a href="reservas.html" class="active" aria-current="page">Reservas</a>
         </nav>
     </header>
 
@@ -47,23 +53,23 @@
                 </div>
 
                 <div class="reservation-box-card">
-                    <form class="reservation-form">
+                    <form class="reservation-form" aria-label="Formulario de reserva de mesa">
                         <div class="form-group">
-                            <label class="form-label">Nombre y apellidos</label>
-                            <input type="text" class="form-input" placeholder="Ej. Carlos Mendoza" required>
+                            <label for="booking-name" class="form-label">Nombre y apellidos</label>
+                            <input type="text" id="booking-name" name="name" class="form-input" placeholder="Ej. Carlos Mendoza" autocomplete="name" aria-required="true" required>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Correo electrónico</label>
-                            <input type="email" class="form-input" placeholder="carlos@ejemplo.com" required>
+                            <label for="booking-email" class="form-label">Correo electrónico</label>
+                            <input type="email" id="booking-email" name="email" class="form-input" placeholder="carlos@ejemplo.com" autocomplete="email" aria-required="true" required>
                         </div>
                         <div class="form-row">
                             <div class="form-group">
-                                <label class="form-label">Fecha</label>
-                                <input type="date" class="form-input" required>
+                                <label for="booking-date" class="form-label">Fecha</label>
+                                <input type="date" id="booking-date" name="date" class="form-input" aria-required="true" required>
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Turno</label>
-                                <select class="form-input">
+                                <label for="booking-shift" class="form-label">Turno</label>
+                                <select id="booking-shift" name="shift" class="form-input">
                                     <option value="comida">Almuerzo (14:00)</option>
                                     <option value="cena">Cena (21:00)</option>
                                 </select>
@@ -71,8 +77,8 @@
                         </div>
                         <div class="form-row">
                             <div class="form-group">
-                                <label class="form-label">Comensales</label>
-                                <select class="form-input">
+                                <label for="booking-guests" class="form-label">Comensales</label>
+                                <select id="booking-guests" name="guests" class="form-input">
                                     <option value="2">2 Personas</option>
                                     <option value="3">3 Personas</option>
                                     <option value="4">4 Personas</option>
@@ -80,16 +86,16 @@
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label class="form-label">Experiencia</label>
-                                <select class="form-input">
+                                <label for="booking-experience" class="form-label">Experiencia</label>
+                                <select id="booking-experience" name="experience" class="form-input">
                                     <option value="salon">Mesa en Salón</option>
                                     <option value="omakase">Barra Omakase</option>
                                 </select>
                             </div>
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Notas adicionales</label>
-                            <textarea class="form-input form-textarea" placeholder="Alergias, celebraciones especiales..."></textarea>
+                            <label for="booking-notes" class="form-label">Notas adicionales</label>
+                            <textarea id="booking-notes" name="notes" class="form-input form-textarea" placeholder="Alergias, celebraciones especiales..."></textarea>
                         </div>
                         <button type="submit" class="btn-gold full-width">Confirmar Solicitud</button>
                     </form>
@@ -102,7 +108,9 @@
         <div class="logo">UMAMI</div>
         <p class="footer-info">Calle de Velázquez 42, Madrid • Martes a Domingo: 13:30 - 16:00 | 20:30 - 00:00</p>
         <p class="copyright">© 2026 UMAMI Restaurant. Todos los derechos reservados.</p>
+        <p class="footer-admin"><a href="admin.html">Acceso Personal</a></p>
     </footer>
 
+    <script src="app.js"></script>
 </body>
 </html>
