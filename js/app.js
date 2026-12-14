@@ -93,6 +93,116 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    const PassGenerator = {
+        download(booking) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 900;
+            canvas.height = 460;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#0f0f0f';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#171717';
+            ctx.fillRect(24, 24, canvas.width - 48, canvas.height - 48);
+
+            ctx.strokeStyle = '#d4af37';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+
+            ctx.strokeStyle = '#2a2a2a';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(34, 34, canvas.width - 68, canvas.height - 68);
+
+            ctx.fillStyle = '#d4af37';
+            ctx.font = 'bold 28px "Segoe UI", sans-serif';
+            ctx.fillText('U M A M I', 64, 88);
+
+            ctx.fillStyle = '#9e9e9e';
+            ctx.font = '13px "Segoe UI", sans-serif';
+            ctx.fillText('ALTA COCINA SENSORIAL · MADRID', 64, 114);
+
+            ctx.fillStyle = '#d4af37';
+            ctx.font = '600 14px "Segoe UI", sans-serif';
+            ctx.fillText(`CÓDIGO DE ACCESO: ${booking.id}`, 64, 165);
+
+            ctx.fillStyle = '#f5f5f5';
+            ctx.font = '32px Georgia, serif';
+            ctx.fillText(booking.name, 64, 208);
+
+            const formattedDate = booking.date.split('-').reverse().join('/');
+            const details = [
+                { label: 'FECHA', value: formattedDate },
+                { label: 'TURNO', value: booking.shiftLabel },
+                { label: 'COMENSALES', value: `${booking.guests} Personas` },
+                { label: 'EXPERIENCIA', value: booking.experienceLabel }
+            ];
+
+            details.forEach((item, index) => {
+                const col = index % 2;
+                const row = Math.floor(index / 2);
+                const x = 64 + col * 260;
+                const y = 265 + row * 72;
+
+                ctx.fillStyle = '#9e9e9e';
+                ctx.font = '11px "Segoe UI", sans-serif';
+                ctx.fillText(item.label, x, y);
+
+                ctx.fillStyle = '#f5f5f5';
+                ctx.font = '18px Georgia, serif';
+                ctx.fillText(item.value, x, y + 24);
+            });
+
+            ctx.setLineDash([6, 6]);
+            ctx.strokeStyle = '#2a2a2a';
+            ctx.beginPath();
+            ctx.moveTo(620, 44);
+            ctx.lineTo(620, canvas.height - 44);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            const qrX = 675;
+            const qrY = 115;
+            const qrSize = 150;
+            const cells = 10;
+            const cellSize = qrSize / cells;
+
+            ctx.fillStyle = '#0f0f0f';
+            ctx.fillRect(qrX - 10, qrY - 10, qrSize + 20, qrSize + 20);
+            ctx.strokeStyle = '#d4af37';
+            ctx.strokeRect(qrX - 10, qrY - 10, qrSize + 20, qrSize + 20);
+
+            const seedStr = `${booking.id}${booking.name}${booking.date}`;
+            for (let r = 0; r < cells; r++) {
+                for (let c = 0; c < cells; c++) {
+                    const isCorner = (r < 3 && c < 3) || (r < 3 && c > 6) || (r > 6 && c < 3);
+                    const charCode = seedStr.charCodeAt((r * cells + c) % seedStr.length);
+                    if (isCorner || (charCode + r * 7 + c * 13) % 2 === 0) {
+                        ctx.fillStyle = '#d4af37';
+                        ctx.fillRect(qrX + c * cellSize + 1, qrY + r * cellSize + 1, cellSize - 2, cellSize - 2);
+                    }
+                }
+            }
+
+            ctx.fillStyle = '#9e9e9e';
+            ctx.font = '12px "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('PASE DE INVITADO', 750, 305);
+            ctx.fillStyle = '#d4af37';
+            ctx.font = '600 13px "Segoe UI", sans-serif';
+            ctx.fillText('CALLE VELÁZQUEZ 42', 750, 330);
+            ctx.fillStyle = '#9e9e9e';
+            ctx.font = '11px "Segoe UI", sans-serif';
+            ctx.fillText('Presentar en recepción', 750, 355);
+            ctx.textAlign = 'left';
+
+            const link = document.createElement('a');
+            link.download = `Pase-UMAMI-${booking.id}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+    };
+
     const injectStyles = () => {
         const style = document.createElement('style');
         style.textContent = `
@@ -253,6 +363,11 @@ document.addEventListener('DOMContentLoaded', () => {
             .confirmation-details p {
                 margin-bottom: 8px;
             }
+            .confirmation-actions {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
             .saved-bookings-panel {
                 margin-top: 48px;
                 padding-top: 32px;
@@ -279,6 +394,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 font-weight: 400;
                 font-size: 1.05rem;
                 margin-bottom: 4px;
+            }
+            .saved-booking-actions {
+                display: flex;
+                gap: 8px;
+            }
+            .pass-mini-btn {
+                background: transparent;
+                border: 1px solid var(--gold);
+                color: var(--gold);
+                padding: 8px 12px;
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+            .pass-mini-btn:hover {
+                background-color: var(--gold);
+                color: var(--bg-dark);
             }
             .cancel-booking-btn {
                 background: transparent;
@@ -707,9 +841,19 @@ document.addEventListener('DOMContentLoaded', () => {
                         <strong>${item.name} · ${item.guests} pers. (${item.experienceLabel})</strong>
                         <span>${formattedDate} · ${item.shiftLabel} · ID: ${item.id}</span>
                     </div>
-                    <button type="button" class="cancel-booking-btn" data-id="${item.id}">Cancelar</button>
+                    <div class="saved-booking-actions">
+                        <button type="button" class="pass-mini-btn" data-pass-id="${item.id}">Pase</button>
+                        <button type="button" class="cancel-booking-btn" data-id="${item.id}">Cancelar</button>
+                    </div>
                 `;
                 panel.appendChild(card);
+            });
+
+            panel.querySelectorAll('.pass-mini-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = ReservationDB.getAll().find(b => b.id === btn.dataset.passId);
+                    if (target) PassGenerator.download(target);
+                });
             });
 
             panel.querySelectorAll('.cancel-booking-btn').forEach(btn => {
@@ -801,9 +945,16 @@ document.addEventListener('DOMContentLoaded', () => {
                         <p><strong>Comensales:</strong> ${guests} personas</p>
                         <p><strong>Ubicación:</strong> ${experienceLabel}</p>
                     </div>
-                    <button type="button" class="btn-outline" id="new-booking-btn">Realizar otra reserva</button>
+                    <div class="confirmation-actions">
+                        <button type="button" class="btn-gold full-width" id="download-pass-btn">Descargar Pase de Reserva</button>
+                        <button type="button" class="btn-outline full-width" id="new-booking-btn">Realizar otra reserva</button>
+                    </div>
                 </div>
             `;
+
+            document.getElementById('download-pass-btn')?.addEventListener('click', () => {
+                PassGenerator.download(booking);
+            });
 
             document.getElementById('new-booking-btn')?.addEventListener('click', () => {
                 window.location.reload();
