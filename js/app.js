@@ -1,10 +1,181 @@
 document.addEventListener('DOMContentLoaded', () => {
     const STORAGE_KEY = 'umami_reservations_db_v1';
     const ADMIN_AUTH_KEY = 'umami_admin_session';
+    const LANG_KEY = 'umami_lang_v1';
     const ADMIN_PIN = '1234';
     const CAPACITY = {
         salon: 20,
         omakase: 8
+    };
+
+    const TRANSLATIONS = {
+        es: {
+            'Inicio': 'Inicio',
+            'Carta': 'Carta',
+            'Equipo': 'Equipo',
+            'Reservas': 'Reservas',
+            'Sala': 'Sala',
+            'EXPERIENCIA GASTRONÓMICA': 'EXPERIENCIA GASTRONÓMICA',
+            'El arte del quinto sabor': 'El arte del quinto sabor',
+            'Fusión contemporánea de técnicas ancestrales japonesas con producto local de temporada.': 'Fusión contemporánea de técnicas ancestrales japonesas con producto local de temporada.',
+            'Reservar Mesa': 'Reservar Mesa',
+            'Explorar Carta': 'Explorar Carta',
+            'Producto de Temporada': 'Producto de Temporada',
+            'Trabajamos directamente con lonjas del Cantábrico y productores ecológicos para garantizar la máxima frescura diaria.': 'Trabajamos directamente con lonjas del Cantábrico y productores ecológicos para garantizar la máxima frescura diaria.',
+            'Ver menú de temporada →': 'Ver menú de temporada →',
+            'Técnica y Vanguardia': 'Técnica y Vanguardia',
+            'Maduraciones en seco, fermentaciones propias y cocción precisa a la brasa de carbón binchotan.': 'Maduraciones en seco, fermentaciones propias y cocción precisa a la brasa de carbón binchotan.',
+            'Conocer nuestra filosofía →': 'Conocer nuestra filosofía →',
+            'Barra Omakase': 'Barra Omakase',
+            'Solo ocho asientos frente al chef ejecutivo para vivir un recorrido personalizado de 14 pases irrepetibles.': 'Solo ocho asientos frente al chef ejecutivo para vivir un recorrido personalizado de 14 pases irrepetibles.',
+            'Solicitar asiento →': 'Solicitar asiento →',
+            'PROPUESTA CULINARIA Y BODEGA': 'PROPUESTA CULINARIA Y BODEGA',
+            'Nuestra Carta': 'Nuestra Carta',
+            'Alta cocina japonesa de producto, selección de champagnes de añada y coctelería de autor.': 'Alta cocina japonesa de producto, selección de champagnes de añada y coctelería de autor.',
+            'Entrantes Fríos y Crudos': 'Entrantes Fríos y Crudos',
+            'Nigiris y Selección Omakase': 'Nigiris y Selección Omakase',
+            'Brasa Binchotan y Principales': 'Brasa Binchotan y Principales',
+            'Postres de Autor': 'Postres de Autor',
+            'Carta de Champagne y Espumosos': 'Carta de Champagne y Espumosos',
+            'Bodega: Vinos Blancos, Tintos y Sakes': 'Bodega: Vinos Blancos, Tintos y Sakes',
+            'Coctelería de Autor y Combinados Premium': 'Coctelería de Autor y Combinados Premium',
+            'NUESTRA IDENTIDAD': 'NUESTRA IDENTIDAD',
+            'Precisión, fuego y paciencia': 'Precisión, fuego y paciencia',
+            'Detrás de cada pase hay un equipo obsesionado con la pureza del sabor.': 'Detrás de cada pase hay un equipo obsesionado con la pureza del sabor.',
+            'DIRECCIÓN CULINARIA': 'DIRECCIÓN CULINARIA',
+            'Pases en Menú Omakase': 'Pases en Menú Omakase',
+            'Estrellas Gastronómicas': 'Estrellas Gastronómicas',
+            'Trazabilidad de Origen': 'Trazabilidad de Origen',
+            'LIDERAZGO': 'LIDERAZGO',
+            'Maestros de Sala y Bodega': 'Maestros de Sala y Bodega',
+            'SUMILLER PRINCIPAL': 'SUMILLER PRINCIPAL',
+            'JEFE DE PARTIDA SUSHI': 'JEFE DE PARTIDA SUSHI',
+            'DIRECTORA DE SALA': 'DIRECTORA DE SALA',
+            'ATENCIÓN PERSONALIZADA': 'ATENCIÓN PERSONALIZADA',
+            'Reserva tu Mesa': 'Reserva tu Mesa',
+            'Aforo limitado a 28 comensales por servicio para garantizar una atención exclusiva.': 'Aforo limitado a 28 comensales por servicio para garantizar una atención exclusiva.',
+            'INFORMACIÓN ÚTIL': 'INFORMACIÓN ÚTIL',
+            'Horarios y Ubicación': 'Horarios y Ubicación',
+            'Servicios': 'Servicios',
+            'Alergias e Intolerancias': 'Alergias e Intolerancias',
+            'Nombre y apellidos': 'Nombre y apellidos',
+            'Correo electrónico': 'Correo electrónico',
+            'Fecha': 'Fecha',
+            'Turno': 'Turno',
+            'Comensales': 'Comensales',
+            'Experiencia': 'Experiencia',
+            'Notas adicionales': 'Notas adicionales',
+            'Confirmar Solicitud': 'Confirmar Solicitud',
+            'PANEL OPERATIVO': 'PANEL OPERATIVO',
+            'Gestión de Sala y Aforo': 'Gestión de Sala y Aforo',
+            'Control interno de reservas, turnos y ocupación en tiempo real.': 'Control interno de reservas, turnos y ocupación en tiempo real.',
+            'Acceso Personal': 'Acceso Personal',
+            '© 2026 UMAMI Restaurant. Todos los derechos reservados.': '© 2026 UMAMI Restaurant. Todos los derechos reservados.'
+        },
+        en: {
+            'Inicio': 'Home',
+            'Carta': 'Menu',
+            'Equipo': 'Team',
+            'Reservas': 'Reservations',
+            'Sala': 'Floor',
+            'EXPERIENCIA GASTRONÓMICA': 'GASTRONOMIC EXPERIENCE',
+            'El arte del quinto sabor': 'The art of the fifth taste',
+            'Fusión contemporánea de técnicas ancestrales japonesas con producto local de temporada.': 'Contemporary fusion of ancestral Japanese techniques with seasonal local produce.',
+            'Reservar Mesa': 'Book a Table',
+            'Explorar Carta': 'Explore Menu',
+            'Producto de Temporada': 'Seasonal Produce',
+            'Trabajamos directamente con lonjas del Cantábrico y productores ecológicos para garantizar la máxima frescura diaria.': 'We source directly from Cantabrian fish markets and organic growers to ensure peak daily freshness.',
+            'Ver menú de temporada →': 'View seasonal menu →',
+            'Técnica y Vanguardia': 'Technique & Avant-Garde',
+            'Maduraciones en seco, fermentaciones propias y cocción precisa a la brasa de carbón binchotan.': 'Dry aging, house fermentations, and precision grilling over binchotan white charcoal.',
+            'Conocer nuestra filosofía →': 'Discover our philosophy →',
+            'Barra Omakase': 'Omakase Counter',
+            'Solo ocho asientos frente al chef ejecutivo para vivir un recorrido personalizado de 14 pases irrepetibles.': 'Only eight seats facing the executive chef for an unrepeatable 14-course tasting journey.',
+            'Solicitar asiento →': 'Request a seat →',
+            'PROPUESTA CULINARIA Y BODEGA': 'CULINARY & CELLAR SELECTION',
+            'Nuestra Carta': 'Our Menu',
+            'Alta cocina japonesa de producto, selección de champagnes de añada y coctelería de autor.': 'Product-driven Japanese haute cuisine, vintage champagnes, and signature cocktails.',
+            'Entrantes Fríos y Crudos': 'Cold & Raw Starters',
+            'Nigiris y Selección Omakase': 'Nigiri & Omakase Selection',
+            'Brasa Binchotan y Principales': 'Binchotan Grill & Mains',
+            'Postres de Autor': 'Signature Desserts',
+            'Carta de Champagne y Espumosos': 'Champagne & Sparkling List',
+            'Bodega: Vinos Blancos, Tintos y Sakes': 'Cellar: White Wines, Reds & Sake',
+            'Coctelería de Autor y Combinados Premium': 'Signature Cocktails & Spirits',
+            'NUESTRA IDENTIDAD': 'OUR IDENTITY',
+            'Precisión, fuego y paciencia': 'Precision, fire, and patience',
+            'Detrás de cada pase hay un equipo obsesionado con la pureza del sabor.': 'Behind every course stands a team dedicated to pure flavor.',
+            'DIRECCIÓN CULINARIA': 'CULINARY DIRECTION',
+            'Pases en Menú Omakase': 'Omakase Tasting Courses',
+            'Estrellas Gastronómicas': 'Gastronomic Stars',
+            'Trazabilidad de Origen': 'Origin Traceability',
+            'LIDERAZGO': 'LEADERSHIP',
+            'Maestros de Sala y Bodega': 'Dining Room & Cellar Masters',
+            'SUMILLER PRINCIPAL': 'HEAD SOMMELIER',
+            'JEFE DE PARTIDA SUSHI': 'HEAD SUSHI CHEF',
+            'DIRECTORA DE SALA': 'DINING ROOM DIRECTOR',
+            'ATENCIÓN PERSONALIZADA': 'TAILORED HOSPITALITY',
+            'Reserva tu Mesa': 'Book Your Table',
+            'Aforo limitado a 28 comensales por servicio para garantizar una atención exclusiva.': 'Limited to 28 guests per service to ensure exclusive attention.',
+            'INFORMACIÓN ÚTIL': 'USEFUL INFORMATION',
+            'Horarios y Ubicación': 'Hours & Location',
+            'Servicios': 'Service Hours',
+            'Alergias e Intolerancias': 'Allergies & Dietary Needs',
+            'Nombre y apellidos': 'Full name',
+            'Correo electrónico': 'Email address',
+            'Fecha': 'Date',
+            'Turno': 'Seating',
+            'Comensales': 'Guests',
+            'Experiencia': 'Experience',
+            'Notas adicionales': 'Additional notes',
+            'Confirmar Solicitud': 'Confirm Booking',
+            'PANEL OPERATIVO': 'OPERATIONS PANEL',
+            'Gestión de Sala y Aforo': 'Floor & Capacity Management',
+            'Control interno de reservas, turnos y ocupación en tiempo real.': 'Internal control of bookings, shifts, and real-time occupancy.',
+            'Acceso Personal': 'Staff Access',
+            '© 2026 UMAMI Restaurant. Todos los derechos reservados.': '© 2026 UMAMI Restaurant. All rights reserved.'
+        }
+    };
+
+    const getCurrentLang = () => localStorage.getItem(LANG_KEY) || 'es';
+
+    const t = (esText, enText) => (getCurrentLang() === 'en' ? enText : esText);
+
+    const applyPageTranslations = (lang) => {
+        document.documentElement.lang = lang;
+        const dict = TRANSLATIONS[lang];
+        if (!dict) return;
+
+        const selectors = [
+            '.nav-links a',
+            '.gold-subtitle',
+            '.hero-title',
+            '.page-title',
+            '.hero-description',
+            '.btn-gold',
+            '.btn-outline',
+            '.card-title',
+            '.body-text',
+            '.text-link',
+            '.category-title',
+            '.section-title',
+            '.stat-label',
+            '.info-heading',
+            '.form-label',
+            '.copyright',
+            '.footer-admin a'
+        ];
+
+        document.querySelectorAll(selectors.join(', ')).forEach(el => {
+            if (el.children.length > 0) return;
+            if (!el.dataset.origText) {
+                el.dataset.origText = el.textContent.trim();
+            }
+            const original = el.dataset.origText;
+            if (dict[original]) {
+                el.textContent = dict[original];
+            }
+        });
     };
 
     const ReservationDB = {
@@ -120,11 +291,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             ctx.fillStyle = '#9e9e9e';
             ctx.font = '13px "Segoe UI", sans-serif';
-            ctx.fillText('ALTA COCINA SENSORIAL · MADRID', 64, 114);
+            ctx.fillText(t('ALTA COCINA SENSORIAL · MADRID', 'SENSORY HAUTE CUISINE · MADRID'), 64, 114);
 
             ctx.fillStyle = '#d4af37';
             ctx.font = '600 14px "Segoe UI", sans-serif';
-            ctx.fillText(`CÓDIGO DE ACCESO: ${booking.id}`, 64, 165);
+            ctx.fillText(`${t('CÓDIGO DE ACCESO', 'ACCESS CODE')}: ${booking.id}`, 64, 165);
 
             ctx.fillStyle = '#f5f5f5';
             ctx.font = '32px Georgia, serif';
@@ -132,10 +303,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const formattedDate = booking.date.split('-').reverse().join('/');
             const details = [
-                { label: 'FECHA', value: formattedDate },
-                { label: 'TURNO', value: booking.shiftLabel },
-                { label: 'COMENSALES', value: `${booking.guests} Personas` },
-                { label: 'EXPERIENCIA', value: booking.experienceLabel }
+                { label: t('FECHA', 'DATE'), value: formattedDate },
+                { label: t('TURNO', 'SEATING'), value: booking.shiftLabel },
+                { label: t('COMENSALES', 'GUESTS'), value: `${booking.guests} ${t('Personas', 'Guests')}` },
+                { label: t('EXPERIENCIA', 'EXPERIENCE'), value: booking.experienceLabel }
             ];
 
             details.forEach((item, index) => {
@@ -187,13 +358,13 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.fillStyle = '#9e9e9e';
             ctx.font = '12px "Segoe UI", sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('PASE DE INVITADO', 750, 305);
+            ctx.fillText(t('PASE DE INVITADO', 'GUEST PASS'), 750, 305);
             ctx.fillStyle = '#d4af37';
             ctx.font = '600 13px "Segoe UI", sans-serif';
             ctx.fillText('CALLE VELÁZQUEZ 42', 750, 330);
             ctx.fillStyle = '#9e9e9e';
             ctx.font = '11px "Segoe UI", sans-serif';
-            ctx.fillText('Presentar en recepción', 750, 355);
+            ctx.fillText(t('Presentar en recepción', 'Present at reception'), 750, 355);
             ctx.textAlign = 'left';
 
             const link = document.createElement('a');
@@ -206,6 +377,33 @@ document.addEventListener('DOMContentLoaded', () => {
     const injectStyles = () => {
         const style = document.createElement('style');
         style.textContent = `
+            .lang-switcher {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                margin-left: 16px;
+                padding-left: 16px;
+                border-left: 1px solid var(--border-subtle);
+            }
+            .lang-btn {
+                background: transparent;
+                border: none;
+                color: var(--text-muted);
+                font-size: 0.8rem;
+                letter-spacing: 1.5px;
+                cursor: pointer;
+                padding: 4px 6px;
+                transition: color 0.3s ease;
+            }
+            .lang-btn:hover,
+            .lang-btn.active {
+                color: var(--gold);
+                font-weight: 700;
+            }
+            .lang-sep {
+                color: var(--border-subtle);
+                font-size: 0.8rem;
+            }
             .menu-controls {
                 margin-bottom: 48px;
                 display: flex;
@@ -555,6 +753,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 .nav-links.open {
                     display: flex;
                 }
+                .lang-switcher {
+                    margin-left: 0;
+                    padding-left: 0;
+                    border-left: none;
+                    justify-content: center;
+                    padding-top: 8px;
+                }
                 .selection-bar {
                     left: 16px;
                     right: 16px;
@@ -570,6 +775,46 @@ document.addEventListener('DOMContentLoaded', () => {
         document.head.appendChild(style);
     };
 
+    const initLanguageSwitcher = () => {
+        const navLinks = document.querySelector('.nav-links');
+        if (!navLinks) return;
+
+        const currentLang = getCurrentLang();
+        const switcher = document.createElement('div');
+        switcher.className = 'lang-switcher';
+        switcher.setAttribute('aria-label', 'Selector de idioma');
+
+        const esBtn = document.createElement('button');
+        esBtn.type = 'button';
+        esBtn.className = `lang-btn ${currentLang === 'es' ? 'active' : ''}`;
+        esBtn.textContent = 'ES';
+
+        const sep = document.createElement('span');
+        sep.className = 'lang-sep';
+        sep.textContent = '|';
+
+        const enBtn = document.createElement('button');
+        enBtn.type = 'button';
+        enBtn.className = `lang-btn ${currentLang === 'en' ? 'active' : ''}`;
+        enBtn.textContent = 'EN';
+
+        switcher.appendChild(esBtn);
+        switcher.appendChild(sep);
+        switcher.appendChild(enBtn);
+        navLinks.appendChild(switcher);
+
+        const setLang = (lang) => {
+            if (getCurrentLang() === lang) return;
+            localStorage.setItem(LANG_KEY, lang);
+            window.location.reload();
+        };
+
+        esBtn.addEventListener('click', () => setLang('es'));
+        enBtn.addEventListener('click', () => setLang('en'));
+
+        applyPageTranslations(currentLang);
+    };
+
     const initMobileMenu = () => {
         const navbar = document.querySelector('.navbar');
         const navLinks = document.querySelector('.nav-links');
@@ -577,7 +822,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const toggleBtn = document.createElement('button');
         toggleBtn.className = 'mobile-toggle';
-        toggleBtn.setAttribute('aria-label', 'Abrir menú');
+        toggleBtn.setAttribute('aria-label', t('Abrir menú', 'Open menu'));
         toggleBtn.textContent = '☰';
 
         navbar.insertBefore(toggleBtn, navLinks);
@@ -618,14 +863,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const searchInput = document.createElement('input');
         searchInput.type = 'text';
         searchInput.className = 'search-input';
-        searchInput.placeholder = 'Buscar plato, ingrediente, vino o cóctel (ej. trufa, wagyu, sake)...';
+        searchInput.placeholder = t(
+            'Buscar plato, ingrediente, vino o cóctel (ej. trufa, wagyu, sake)...',
+            'Search dish, ingredient, wine or cocktail (e.g. truffle, wagyu, sake)...'
+        );
 
         const filterBar = document.createElement('div');
         filterBar.className = 'filter-bar';
 
         const allBtn = document.createElement('button');
         allBtn.className = 'filter-btn active';
-        allBtn.textContent = 'Todos';
+        allBtn.textContent = t('Todos', 'All');
         allBtn.dataset.filter = 'all';
         filterBar.appendChild(allBtn);
 
@@ -637,7 +885,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const btn = document.createElement('button');
             btn.className = 'filter-btn';
-            btn.textContent = titleEl.textContent.split(':')[0].split(' y ')[0];
+            btn.textContent = titleEl.textContent.split(':')[0].split(' y ')[0].split(' & ')[0];
             btn.dataset.filter = catId;
             filterBar.appendChild(btn);
         });
@@ -687,10 +935,10 @@ document.addEventListener('DOMContentLoaded', () => {
         selectionBar.className = 'selection-bar hidden';
         selectionBar.innerHTML = `
             <div class="selection-info">
-                <span id="selection-count">0 platos seleccionados</span>
+                <span id="selection-count">0</span>
                 <span class="selection-total" id="selection-total">0€</span>
             </div>
-            <button type="button" class="clear-btn" id="clear-selection">Limpiar</button>
+            <button type="button" class="clear-btn" id="clear-selection">${t('Limpiar', 'Clear')}</button>
         `;
         document.body.appendChild(selectionBar);
 
@@ -708,13 +956,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 selectionBar.classList.add('hidden');
             } else {
                 selectionBar.classList.remove('hidden');
-                countEl.textContent = `${count} ${count === 1 ? 'selección' : 'selecciones'} (haz clic para quitar)`;
-                totalEl.textContent = `Estimado: ${total}€`;
+                countEl.textContent = t(
+                    `${count} ${count === 1 ? 'selección' : 'selecciones'} (haz clic para quitar)`,
+                    `${count} ${count === 1 ? 'item' : 'items'} selected (click to remove)`
+                );
+                totalEl.textContent = `${t('Estimado', 'Estimated')}: ${total}€`;
             }
         };
 
         document.querySelectorAll('.dish-row').forEach((row, idx) => {
-            row.title = 'Haz clic para añadir o quitar de tu pre-cuenta';
+            row.title = t('Haz clic para añadir o quitar de tu pre-cuenta', 'Click to add or remove from your estimate');
             row.addEventListener('click', () => {
                 const priceText = row.querySelector('.dish-price')?.textContent || '0';
                 const numericPrice = parseFloat(priceText.replace(/[^\d.]/g, '')) || 0;
@@ -760,8 +1011,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const availabilityBox = document.createElement('div');
         availabilityBox.className = 'availability-badge';
         availabilityBox.innerHTML = `
-            <span style="color: var(--text-muted);">Disponibilidad del turno:</span>
-            <span class="availability-status" id="avail-status-text">Selecciona una fecha</span>
+            <span style="color: var(--text-muted);">${t('Disponibilidad del turno:', 'Shift availability:')}</span>
+            <span class="availability-status" id="avail-status-text">${t('Selecciona una fecha', 'Select a date')}</span>
         `;
         form.insertBefore(availabilityBox, submitBtn);
 
@@ -780,7 +1031,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const requestedGuests = Number(guestsSelect.value);
 
             if (!date) {
-                statusText.textContent = 'Selecciona una fecha';
+                statusText.textContent = t('Selecciona una fecha', 'Select a date');
                 statusText.className = 'availability-status';
                 submitBtn.disabled = false;
                 return;
@@ -790,22 +1041,22 @@ document.addEventListener('DOMContentLoaded', () => {
             const max = CAPACITY[exp] || 20;
 
             if (available === 0) {
-                statusText.textContent = `Completo (0 / ${max} plazas)`;
+                statusText.textContent = t(`Completo (0 / ${max} plazas)`, `Full (0 / ${max} seats)`);
                 statusText.className = 'availability-status status-full';
                 submitBtn.disabled = true;
                 submitBtn.style.opacity = '0.5';
             } else if (available < requestedGuests) {
-                statusText.textContent = `Solo ${available} plazas libres (insuficiente)`;
+                statusText.textContent = t(`Solo ${available} plazas libres (insuficiente)`, `Only ${available} seats left (insufficient)`);
                 statusText.className = 'availability-status status-full';
                 submitBtn.disabled = true;
                 submitBtn.style.opacity = '0.5';
             } else if (available <= 4) {
-                statusText.textContent = `Últimas ${available} plazas de ${max}`;
+                statusText.textContent = t(`Últimas ${available} plazas de ${max}`, `Last ${available} of ${max} seats`);
                 statusText.className = 'availability-status status-low';
                 submitBtn.disabled = false;
                 submitBtn.style.opacity = '1';
             } else {
-                statusText.textContent = `${available} plazas disponibles de ${max}`;
+                statusText.textContent = t(`${available} plazas disponibles de ${max}`, `${available} of ${max} seats available`);
                 statusText.className = 'availability-status status-high';
                 submitBtn.disabled = false;
                 submitBtn.style.opacity = '1';
@@ -825,25 +1076,25 @@ document.addEventListener('DOMContentLoaded', () => {
             const bookings = ReservationDB.getAll().filter(b => b.status !== 'Cancelada');
             if (!bookings.length) {
                 panel.innerHTML = `
-                    <h3 class="info-heading">Reservas Activas (0)</h3>
-                    <p class="body-text">No hay reservas activas en la base de datos local.</p>
+                    <h3 class="info-heading">${t('Reservas Activas (0)', 'Active Bookings (0)')}</h3>
+                    <p class="body-text">${t('No hay reservas activas en la base de datos local.', 'No active bookings in local storage.')}</p>
                 `;
                 return;
             }
 
-            panel.innerHTML = `<h3 class="info-heading">Reservas Activas (${bookings.length})</h3>`;
+            panel.innerHTML = `<h3 class="info-heading">${t('Reservas Activas', 'Active Bookings')} (${bookings.length})</h3>`;
             bookings.forEach(item => {
                 const formattedDate = item.date.split('-').reverse().join('/');
                 const card = document.createElement('div');
                 card.className = 'saved-booking-item';
                 card.innerHTML = `
                     <div class="saved-booking-meta">
-                        <strong>${item.name} · ${item.guests} pers. (${item.experienceLabel})</strong>
+                        <strong>${item.name} · ${item.guests} ${t('pers.', 'guests')} (${item.experienceLabel})</strong>
                         <span>${formattedDate} · ${item.shiftLabel} · ID: ${item.id}</span>
                     </div>
                     <div class="saved-booking-actions">
-                        <button type="button" class="pass-mini-btn" data-pass-id="${item.id}">Pase</button>
-                        <button type="button" class="cancel-booking-btn" data-id="${item.id}">Cancelar</button>
+                        <button type="button" class="pass-mini-btn" data-pass-id="${item.id}">${t('Pase', 'Pass')}</button>
+                        <button type="button" class="cancel-booking-btn" data-id="${item.id}">${t('Cancelar', 'Cancel')}</button>
                     </div>
                 `;
                 panel.appendChild(card);
@@ -877,7 +1128,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!dateInput.value) return;
             const chosenDate = new Date(dateInput.value + 'T00:00:00');
             if (chosenDate.getDay() === 1) {
-                showAlert('Los lunes permanecemos cerrados por descanso del equipo. Por favor, selecciona otro día.', true);
+                showAlert(t(
+                    'Los lunes permanecemos cerrados por descanso del equipo. Por favor, selecciona otro día.',
+                    'We are closed on Mondays for staff rest. Please select another day.'
+                ), true);
                 dateInput.value = '';
             } else {
                 alertBox.style.display = 'none';
@@ -899,16 +1153,19 @@ document.addEventListener('DOMContentLoaded', () => {
             const guests = Number(guestsSelect.value);
             const experience = expSelect.value;
             const experienceLabel = expSelect.options[expSelect.selectedIndex].text;
-            const notes = notesInput.value.trim() || 'Ninguna';
+            const notes = notesInput.value.trim() || t('Ninguna', 'None');
 
             if (!name || !email || !date) {
-                showAlert('Por favor, completa todos los campos obligatorios.', true);
+                showAlert(t('Por favor, completa todos los campos obligatorios.', 'Please fill in all required fields.'), true);
                 return;
             }
 
             const available = ReservationDB.getAvailableSeats(date, shift, experience);
             if (guests > available) {
-                showAlert(`No hay suficiente disponibilidad. Solo quedan ${available} plazas para ese turno.`, true);
+                showAlert(t(
+                    `No hay suficiente disponibilidad. Solo quedan ${available} plazas para ese turno.`,
+                    `Not enough availability. Only ${available} seats remain for this shift.`
+                ), true);
                 updateAvailabilityUI();
                 return;
             }
@@ -934,20 +1191,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
             boxCard.innerHTML = `
                 <div class="confirmation-card">
-                    <span class="gold-subtitle">CÓDIGO: ${booking.id}</span>
-                    <h3>Reserva Confirmada</h3>
-                    <p class="body-text">Tu mesa ha quedado registrada en nuestro sistema y las plazas han sido descontadas del aforo disponible.</p>
+                    <span class="gold-subtitle">${t('CÓDIGO', 'CODE')}: ${booking.id}</span>
+                    <h3>${t('Reserva Confirmada', 'Reservation Confirmed')}</h3>
+                    <p class="body-text">${t(
+                        'Tu mesa ha quedado registrada en nuestro sistema y las plazas han sido descontadas del aforo disponible.',
+                        'Your table has been registered in our system and your seats have been reserved.'
+                    )}</p>
                     <div class="confirmation-details">
-                        <p><strong>Titular:</strong> ${name}</p>
-                        <p><strong>Contacto:</strong> ${email}</p>
-                        <p><strong>Fecha:</strong> ${formattedDate}</p>
-                        <p><strong>Turno:</strong> ${shiftLabel}</p>
-                        <p><strong>Comensales:</strong> ${guests} personas</p>
-                        <p><strong>Ubicación:</strong> ${experienceLabel}</p>
+                        <p><strong>${t('Titular', 'Guest')}:</strong> ${name}</p>
+                        <p><strong>${t('Contacto', 'Contact')}:</strong> ${email}</p>
+                        <p><strong>${t('Fecha', 'Date')}:</strong> ${formattedDate}</p>
+                        <p><strong>${t('Turno', 'Seating')}:</strong> ${shiftLabel}</p>
+                        <p><strong>${t('Comensales', 'Party size')}:</strong> ${guests}</p>
+                        <p><strong>${t('Ubicación', 'Area')}:</strong> ${experienceLabel}</p>
                     </div>
                     <div class="confirmation-actions">
-                        <button type="button" class="btn-gold full-width" id="download-pass-btn">Descargar Pase de Reserva</button>
-                        <button type="button" class="btn-outline full-width" id="new-booking-btn">Realizar otra reserva</button>
+                        <button type="button" class="btn-gold full-width" id="download-pass-btn">${t('Descargar Pase de Reserva', 'Download Reservation Pass')}</button>
+                        <button type="button" class="btn-outline full-width" id="new-booking-btn">${t('Realizar otra reserva', 'Make another booking')}</button>
                     </div>
                 </div>
             `;
@@ -972,15 +1232,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const renderLogin = (errorMsg = '') => {
             root.innerHTML = `
                 <div class="admin-login-box">
-                    <span class="gold-subtitle">ACCESO RESTRINGIDO</span>
-                    <h2 class="section-title" style="font-size: 1.8rem;">Control de Sala</h2>
-                    <p class="body-text">Introduce el PIN de personal para gestionar el servicio (PIN demo: 1234).</p>
+                    <span class="gold-subtitle">${t('ACCESO RESTRINGIDO', 'RESTRICTED ACCESS')}</span>
+                    <h2 class="section-title" style="font-size: 1.8rem;">${t('Control de Sala', 'Floor Control')}</h2>
+                    <p class="body-text">${t('Introduce el PIN de personal para gestionar el servicio (PIN demo: 1234).', 'Enter staff PIN to manage service (demo PIN: 1234).')}</p>
                     ${errorMsg ? `<div class="alert-msg error">${errorMsg}</div>` : ''}
                     <form id="admin-login-form">
                         <div class="form-group">
                             <input type="password" id="admin-pin-input" class="form-input" placeholder="••••" maxlength="4" style="text-align: center; letter-spacing: 8px; font-size: 1.4rem;" required>
                         </div>
-                        <button type="submit" class="btn-gold full-width">Acceder al Panel</button>
+                        <button type="submit" class="btn-gold full-width">${t('Acceder al Panel', 'Access Dashboard')}</button>
                     </form>
                 </div>
             `;
@@ -992,7 +1252,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     sessionStorage.setItem(ADMIN_AUTH_KEY, 'true');
                     renderDashboard();
                 } else {
-                    renderLogin('PIN incorrecto. Inténtalo de nuevo.');
+                    renderLogin(t('PIN incorrecto. Inténtalo de nuevo.', 'Incorrect PIN. Please try again.'));
                 }
             });
         };
@@ -1006,35 +1266,35 @@ document.addEventListener('DOMContentLoaded', () => {
             root.innerHTML = `
                 <div class="admin-header-bar">
                     <div>
-                        <span class="gold-subtitle">SERVICIO ACTIVO</span>
-                        <h2 class="section-title" style="margin-bottom: 0;">Libro de Reservas</h2>
+                        <span class="gold-subtitle">${t('SERVICIO ACTIVO', 'ACTIVE SERVICE')}</span>
+                        <h2 class="section-title" style="margin-bottom: 0;">${t('Libro de Reservas', 'Reservation Ledger')}</h2>
                     </div>
-                    <button type="button" class="btn-outline" id="admin-logout-btn">Cerrar Sesión</button>
+                    <button type="button" class="btn-outline" id="admin-logout-btn">${t('Cerrar Sesión', 'Log Out')}</button>
                 </div>
 
                 <div class="admin-kpi-grid" id="admin-kpis"></div>
 
                 <div class="admin-toolbar">
                     <div>
-                        <label class="form-label">Filtrar por Fecha</label>
+                        <label class="form-label">${t('Filtrar por Fecha', 'Filter by Date')}</label>
                         <input type="date" id="filter-admin-date" class="form-input" value="${defaultDate}">
                     </div>
                     <div>
-                        <label class="form-label">Turno</label>
+                        <label class="form-label">${t('Turno', 'Seating')}</label>
                         <select id="filter-admin-shift" class="form-input">
-                            <option value="all">Todos los turnos</option>
-                            <option value="comida">Almuerzo (14:00)</option>
-                            <option value="cena">Cena (21:00)</option>
+                            <option value="all">${t('Todos los turnos', 'All shifts')}</option>
+                            <option value="comida">${t('Almuerzo (14:00)', 'Lunch (14:00)')}</option>
+                            <option value="cena">${t('Cena (21:00)', 'Dinner (21:00)')}</option>
                         </select>
                     </div>
                     <div>
-                        <label class="form-label">Estado</label>
+                        <label class="form-label">${t('Estado', 'Status')}</label>
                         <select id="filter-admin-status" class="form-input">
-                            <option value="all">Todos los estados</option>
-                            <option value="Confirmada">Confirmada</option>
-                            <option value="En mesa">En mesa</option>
-                            <option value="Completada">Completada</option>
-                            <option value="Cancelada">Cancelada</option>
+                            <option value="all">${t('Todos los estados', 'All statuses')}</option>
+                            <option value="Confirmada">${t('Confirmada', 'Confirmed')}</option>
+                            <option value="En mesa">${t('En mesa', 'Seated')}</option>
+                            <option value="Completada">${t('Completada', 'Completed')}</option>
+                            <option value="Cancelada">${t('Cancelada', 'Cancelled')}</option>
                         </select>
                     </div>
                 </div>
@@ -1044,13 +1304,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         <thead>
                             <tr>
                                 <th>ID</th>
-                                <th>Cliente</th>
-                                <th>Fecha y Turno</th>
-                                <th>Zona</th>
+                                <th>${t('Cliente', 'Guest')}</th>
+                                <th>${t('Fecha y Turno', 'Date & Shift')}</th>
+                                <th>${t('Zona', 'Area')}</th>
                                 <th>Pax</th>
-                                <th>Notas</th>
-                                <th>Estado</th>
-                                <th>Acción</th>
+                                <th>${t('Notas', 'Notes')}</th>
+                                <th>${t('Estado', 'Status')}</th>
+                                <th>${t('Acción', 'Action')}</th>
                             </tr>
                         </thead>
                         <tbody id="admin-table-body"></tbody>
@@ -1084,19 +1344,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 kpiContainer.innerHTML = `
                     <div class="admin-kpi-card">
-                        <span class="form-label">Comensales Previstos</span>
+                        <span class="form-label">${t('Comensales Previstos', 'Expected Guests')}</span>
                         <div class="admin-kpi-value">${totalPax}</div>
-                        <span class="body-text" style="font-size: 0.85rem;">${selectedDate ? selectedDate.split('-').reverse().join('/') : 'Todas las fechas'}</span>
+                        <span class="body-text" style="font-size: 0.85rem;">${selectedDate ? selectedDate.split('-').reverse().join('/') : t('Todas las fechas', 'All dates')}</span>
                     </div>
                     <div class="admin-kpi-card">
-                        <span class="form-label">Ocupación Salón</span>
+                        <span class="form-label">${t('Ocupación Salón', 'Dining Room Occupancy')}</span>
                         <div class="admin-kpi-value">${salonPax} / ${CAPACITY.salon}</div>
-                        <span class="body-text" style="font-size: 0.85rem;">Plazas por turno</span>
+                        <span class="body-text" style="font-size: 0.85rem;">${t('Plazas por turno', 'Seats per shift')}</span>
                     </div>
                     <div class="admin-kpi-card">
-                        <span class="form-label">Barra Omakase</span>
+                        <span class="form-label">${t('Barra Omakase', 'Omakase Counter')}</span>
                         <div class="admin-kpi-value">${omakasePax} / ${CAPACITY.omakase}</div>
-                        <span class="body-text" style="font-size: 0.85rem;">Asientos exclusivos</span>
+                        <span class="body-text" style="font-size: 0.85rem;">${t('Asientos exclusivos', 'Exclusive seats')}</span>
                     </div>
                 `;
 
@@ -1111,7 +1371,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     tbody.innerHTML = `
                         <tr>
                             <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 32px;">
-                                No hay reservas registradas con los filtros actuales.
+                                ${t('No hay reservas registradas con los filtros actuales.', 'No bookings found for current filters.')}
                             </td>
                         </tr>
                     `;
@@ -1134,14 +1394,14 @@ document.addEventListener('DOMContentLoaded', () => {
                         <td style="color: var(--text-muted); font-size: 0.85rem;">${item.notes}</td>
                         <td>
                             <select class="status-select" data-id="${item.id}">
-                                <option value="Confirmada" ${currentStatus === 'Confirmada' ? 'selected' : ''}>Confirmada</option>
-                                <option value="En mesa" ${currentStatus === 'En mesa' ? 'selected' : ''}>En mesa</option>
-                                <option value="Completada" ${currentStatus === 'Completada' ? 'selected' : ''}>Completada</option>
-                                <option value="Cancelada" ${currentStatus === 'Cancelada' ? 'selected' : ''}>Cancelada</option>
+                                <option value="Confirmada" ${currentStatus === 'Confirmada' ? 'selected' : ''}>${t('Confirmada', 'Confirmed')}</option>
+                                <option value="En mesa" ${currentStatus === 'En mesa' ? 'selected' : ''}>${t('En mesa', 'Seated')}</option>
+                                <option value="Completada" ${currentStatus === 'Completada' ? 'selected' : ''}>${t('Completada', 'Completed')}</option>
+                                <option value="Cancelada" ${currentStatus === 'Cancelada' ? 'selected' : ''}>${t('Cancelada', 'Cancelled')}</option>
                             </select>
                         </td>
                         <td>
-                            <button type="button" class="cancel-booking-btn" data-delete-id="${item.id}">Eliminar</button>
+                            <button type="button" class="cancel-booking-btn" data-delete-id="${item.id}">${t('Eliminar', 'Delete')}</button>
                         </td>
                     `;
                     tbody.appendChild(tr);
@@ -1182,6 +1442,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     injectStyles();
+    initLanguageSwitcher();
     initMobileMenu();
     initScrollAnimations();
     initMenuFeatures();
