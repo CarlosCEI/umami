@@ -1,4 +1,89 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const STORAGE_KEY = 'umami_reservations_db_v1';
+    const CAPACITY = {
+        salon: 20,
+        omakase: 8
+    };
+
+    const ReservationDB = {
+        getAll() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+                const seed = this.createSeedData();
+                this.saveAll(seed);
+                return seed;
+            }
+            try {
+                return JSON.parse(raw);
+            } catch {
+                return [];
+            }
+        },
+
+        saveAll(list) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        },
+
+        createSeedData() {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            if (tomorrow.getDay() === 1) tomorrow.setDate(tomorrow.getDate() + 1);
+            const dateStr = tomorrow.toISOString().split('T')[0];
+
+            return [
+                {
+                    id: 'RES-1001',
+                    name: 'Alejandro Ruiz',
+                    email: 'alejandro@ejemplo.com',
+                    date: dateStr,
+                    shift: 'cena',
+                    shiftLabel: 'Cena (21:00)',
+                    guests: 6,
+                    experience: 'omakase',
+                    experienceLabel: 'Barra Omakase',
+                    notes: 'Sin alergias',
+                    isSeed: true
+                },
+                {
+                    id: 'RES-1002',
+                    name: 'Sofía Navarro',
+                    email: 'sofia@ejemplo.com',
+                    date: dateStr,
+                    shift: 'cena',
+                    shiftLabel: 'Cena (21:00)',
+                    guests: 14,
+                    experience: 'salon',
+                    experienceLabel: 'Mesa en Salón',
+                    notes: 'Aniversario',
+                    isSeed: true
+                }
+            ];
+        },
+
+        getOccupiedSeats(date, shift, experience) {
+            return this.getAll()
+                .filter(r => r.date === date && r.shift === shift && r.experience === experience)
+                .reduce((sum, r) => sum + Number(r.guests), 0);
+        },
+
+        getAvailableSeats(date, shift, experience) {
+            const max = CAPACITY[experience] || 20;
+            const occupied = this.getOccupiedSeats(date, shift, experience);
+            return Math.max(0, max - occupied);
+        },
+
+        add(booking) {
+            const all = this.getAll();
+            all.push(booking);
+            this.saveAll(all);
+        },
+
+        remove(id) {
+            const filtered = this.getAll().filter(r => r.id !== id);
+            this.saveAll(filtered);
+        }
+    };
+
     const injectStyles = () => {
         const style = document.createElement('style');
         style.textContent = `
@@ -100,6 +185,29 @@ document.addEventListener('DOMContentLoaded', () => {
                 border-color: var(--gold);
                 color: var(--gold);
             }
+            .availability-badge {
+                padding: 14px 16px;
+                margin-bottom: 24px;
+                background-color: var(--bg-dark);
+                border: 1px solid var(--border-subtle);
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-size: 0.9rem;
+            }
+            .availability-status {
+                font-weight: 600;
+                letter-spacing: 0.5px;
+            }
+            .status-high {
+                color: #7cc47f;
+            }
+            .status-low {
+                color: var(--gold);
+            }
+            .status-full {
+                color: #e06c75;
+            }
             .alert-msg {
                 padding: 12px 16px;
                 margin-bottom: 20px;
@@ -115,7 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             .confirmation-card {
                 text-align: center;
-                padding: 24px 0;
+                padding: 12px 0;
             }
             .confirmation-card h3 {
                 font-family: Georgia, serif;
@@ -135,6 +243,48 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             .confirmation-details p {
                 margin-bottom: 8px;
+            }
+            .saved-bookings-panel {
+                margin-top: 48px;
+                padding-top: 32px;
+                border-top: 1px solid var(--border-subtle);
+            }
+            .saved-booking-item {
+                background-color: var(--bg-card);
+                border: 1px solid var(--border-subtle);
+                padding: 16px 20px;
+                margin-top: 16px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 16px;
+            }
+            .saved-booking-meta {
+                font-size: 0.9rem;
+                color: var(--text-muted);
+            }
+            .saved-booking-meta strong {
+                color: var(--text-main);
+                display: block;
+                font-family: Georgia, serif;
+                font-weight: 400;
+                font-size: 1.05rem;
+                margin-bottom: 4px;
+            }
+            .cancel-booking-btn {
+                background: transparent;
+                border: 1px solid #5c2b29;
+                color: #e06c75;
+                padding: 8px 14px;
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            }
+            .cancel-booking-btn:hover {
+                background-color: #5c2b29;
+                color: #ffffff;
             }
             .fade-element {
                 opacity: 0;
@@ -179,6 +329,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     right: 16px;
                     bottom: 16px;
                     justify-content: space-between;
+                }
+                .saved-booking-item {
+                    flex-direction: column;
+                    align-items: flex-start;
                 }
             }
         `;
@@ -352,15 +506,35 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    const initReservationForm = () => {
+    const initReservationSystem = () => {
         const form = document.querySelector('.reservation-form');
         const boxCard = document.querySelector('.reservation-box-card');
+        const detailsColumn = document.querySelector('.reservation-details');
         if (!form || !boxCard) return;
 
-        const dateInput = form.querySelector('input[type="date"]');
+        const inputs = form.querySelectorAll('.form-input');
+        const nameInput = inputs[0];
+        const emailInput = inputs[1];
+        const dateInput = inputs[2];
+        const shiftSelect = inputs[3];
+        const guestsSelect = inputs[4];
+        const expSelect = inputs[5];
+        const notesInput = inputs[6];
+        const submitBtn = form.querySelector('button[type="submit"]');
+
         const alertBox = document.createElement('div');
         alertBox.style.display = 'none';
         form.insertBefore(alertBox, form.firstChild);
+
+        const availabilityBox = document.createElement('div');
+        availabilityBox.className = 'availability-badge';
+        availabilityBox.innerHTML = `
+            <span style="color: var(--text-muted);">Disponibilidad del turno:</span>
+            <span class="availability-status" id="avail-status-text">Selecciona una fecha</span>
+        `;
+        form.insertBefore(availabilityBox, submitBtn);
+
+        const statusText = document.getElementById('avail-status-text');
 
         const showAlert = (msg, isError = false) => {
             alertBox.textContent = msg;
@@ -368,50 +542,166 @@ document.addEventListener('DOMContentLoaded', () => {
             alertBox.style.display = 'block';
         };
 
-        if (dateInput) {
-            const today = new Date().toISOString().split('T')[0];
-            dateInput.setAttribute('min', today);
+        const updateAvailabilityUI = () => {
+            const date = dateInput.value;
+            const shift = shiftSelect.value;
+            const exp = expSelect.value;
+            const requestedGuests = Number(guestsSelect.value);
 
-            dateInput.addEventListener('change', () => {
-                if (!dateInput.value) return;
-                const chosenDate = new Date(dateInput.value + 'T00:00:00');
-                if (chosenDate.getDay() === 1) {
-                    showAlert('Los lunes permanecemos cerrados por descanso del equipo. Por favor, selecciona otro día.', true);
-                    dateInput.value = '';
-                } else {
-                    alertBox.style.display = 'none';
-                }
+            if (!date) {
+                statusText.textContent = 'Selecciona una fecha';
+                statusText.className = 'availability-status';
+                submitBtn.disabled = false;
+                return;
+            }
+
+            const available = ReservationDB.getAvailableSeats(date, shift, exp);
+            const max = CAPACITY[exp] || 20;
+
+            if (available === 0) {
+                statusText.textContent = `Completo (0 / ${max} plazas)`;
+                statusText.className = 'availability-status status-full';
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = '0.5';
+            } else if (available < requestedGuests) {
+                statusText.textContent = `Solo ${available} plazas libres (insuficiente)`;
+                statusText.className = 'availability-status status-full';
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = '0.5';
+            } else if (available <= 4) {
+                statusText.textContent = `Últimas ${available} plazas de ${max}`;
+                statusText.className = 'availability-status status-low';
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+            } else {
+                statusText.textContent = `${available} plazas disponibles de ${max}`;
+                statusText.className = 'availability-status status-high';
+                submitBtn.disabled = false;
+                submitBtn.style.opacity = '1';
+            }
+        };
+
+        const renderSavedBookings = () => {
+            if (!detailsColumn) return;
+            let panel = document.getElementById('saved-bookings-panel');
+            if (!panel) {
+                panel = document.createElement('div');
+                panel.id = 'saved-bookings-panel';
+                panel.className = 'saved-bookings-panel';
+                detailsColumn.appendChild(panel);
+            }
+
+            const bookings = ReservationDB.getAll();
+            if (!bookings.length) {
+                panel.innerHTML = `
+                    <h3 class="info-heading">Reservas Registradas (0)</h3>
+                    <p class="body-text">No hay reservas activas en la base de datos local.</p>
+                `;
+                return;
+            }
+
+            panel.innerHTML = `<h3 class="info-heading">Reservas Registradas (${bookings.length})</h3>`;
+            bookings.forEach(item => {
+                const formattedDate = item.date.split('-').reverse().join('/');
+                const card = document.createElement('div');
+                card.className = 'saved-booking-item';
+                card.innerHTML = `
+                    <div class="saved-booking-meta">
+                        <strong>${item.name} · ${item.guests} pers. (${item.experienceLabel})</strong>
+                        <span>${formattedDate} · ${item.shiftLabel} · ID: ${item.id}</span>
+                    </div>
+                    <button type="button" class="cancel-booking-btn" data-id="${item.id}">Cancelar</button>
+                `;
+                panel.appendChild(card);
             });
-        }
+
+            panel.querySelectorAll('.cancel-booking-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    ReservationDB.remove(btn.dataset.id);
+                    renderSavedBookings();
+                    updateAvailabilityUI();
+                });
+            });
+        };
+
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        if (tomorrow.getDay() === 1) tomorrow.setDate(tomorrow.getDate() + 1);
+        const todayStr = new Date().toISOString().split('T')[0];
+
+        dateInput.setAttribute('min', todayStr);
+        dateInput.value = tomorrow.toISOString().split('T')[0];
+
+        dateInput.addEventListener('change', () => {
+            if (!dateInput.value) return;
+            const chosenDate = new Date(dateInput.value + 'T00:00:00');
+            if (chosenDate.getDay() === 1) {
+                showAlert('Los lunes permanecemos cerrados por descanso del equipo. Por favor, selecciona otro día.', true);
+                dateInput.value = '';
+            } else {
+                alertBox.style.display = 'none';
+            }
+            updateAvailabilityUI();
+        });
+
+        [shiftSelect, guestsSelect, expSelect].forEach(el => {
+            el.addEventListener('change', updateAvailabilityUI);
+        });
 
         form.addEventListener('submit', (e) => {
             e.preventDefault();
-            const inputs = form.querySelectorAll('.form-input');
-            const name = inputs[0]?.value.trim();
-            const email = inputs[1]?.value.trim();
-            const date = inputs[2]?.value;
-            const shift = inputs[3]?.options[inputs[3].selectedIndex]?.text;
-            const guests = inputs[4]?.options[inputs[4].selectedIndex]?.text;
-            const experience = inputs[5]?.options[inputs[5].selectedIndex]?.text;
+            const name = nameInput.value.trim();
+            const email = emailInput.value.trim();
+            const date = dateInput.value;
+            const shift = shiftSelect.value;
+            const shiftLabel = shiftSelect.options[shiftSelect.selectedIndex].text;
+            const guests = Number(guestsSelect.value);
+            const experience = expSelect.value;
+            const experienceLabel = expSelect.options[expSelect.selectedIndex].text;
+            const notes = notesInput.value.trim() || 'Ninguna';
 
             if (!name || !email || !date) {
                 showAlert('Por favor, completa todos los campos obligatorios.', true);
                 return;
             }
 
+            const available = ReservationDB.getAvailableSeats(date, shift, experience);
+            if (guests > available) {
+                showAlert(`No hay suficiente disponibilidad. Solo quedan ${available} plazas para ese turno.`, true);
+                updateAvailabilityUI();
+                return;
+            }
+
+            const booking = {
+                id: `RES-${Math.floor(1000 + Math.random() * 9000)}`,
+                name,
+                email,
+                date,
+                shift,
+                shiftLabel,
+                guests,
+                experience,
+                experienceLabel,
+                notes
+            };
+
+            ReservationDB.add(booking);
+            renderSavedBookings();
+
             const formattedDate = date.split('-').reverse().join('/');
 
             boxCard.innerHTML = `
                 <div class="confirmation-card">
-                    <span class="gold-subtitle">SOLICITUD REGISTRADA</span>
-                    <h3>Te esperamos en UMAMI</h3>
-                    <p class="body-text">Hemos recibido tu petición de reserva. Nuestro equipo de sala te enviará la confirmación definitiva a <strong>${email}</strong>.</p>
+                    <span class="gold-subtitle">CÓDIGO: ${booking.id}</span>
+                    <h3>Reserva Confirmada</h3>
+                    <p class="body-text">Tu mesa ha quedado registrada en nuestro sistema y las plazas han sido descontadas del aforo disponible.</p>
                     <div class="confirmation-details">
                         <p><strong>Titular:</strong> ${name}</p>
+                        <p><strong>Contacto:</strong> ${email}</p>
                         <p><strong>Fecha:</strong> ${formattedDate}</p>
-                        <p><strong>Turno:</strong> ${shift}</p>
-                        <p><strong>Comensales:</strong> ${guests}</p>
-                        <p><strong>Ubicación:</strong> ${experience}</p>
+                        <p><strong>Turno:</strong> ${shiftLabel}</p>
+                        <p><strong>Comensales:</strong> ${guests} personas</p>
+                        <p><strong>Ubicación:</strong> ${experienceLabel}</p>
                     </div>
                     <button type="button" class="btn-outline" id="new-booking-btn">Realizar otra reserva</button>
                 </div>
@@ -421,11 +711,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.location.reload();
             });
         });
+
+        renderSavedBookings();
+        updateAvailabilityUI();
     };
 
     injectStyles();
     initMobileMenu();
     initScrollAnimations();
     initMenuFeatures();
-    initReservationForm();
+    initReservationSystem();
 });
